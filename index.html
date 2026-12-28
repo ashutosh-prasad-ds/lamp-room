@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamp Room: gas and air board for a coal mine shift</title>
+<meta name="description" content="See which districts of an underground coal mine are closed, on hold or unread, by the rules of the Coal Mines Regulations, 2017, and hand the shift over with nothing forgotten.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' blob:; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#detail">Skip to the selected district</a>
+<header class="board">
+  <div class="board-top">
+    <div>
+      <p class="mine" id="mine-name">Neelgarh Incline</p>
+      <h1>What is closed, and what must be put right first</h1>
+    </div>
+    <div class="board-side">
+      <p id="demo-note">This is a made-up mine, so you can try everything.</p>
+      <p><button type="button" class="on-board" id="open-setup">Set up my mine</button> <button type="button" class="on-board" id="reset-demo" hidden>Go back to the demo mine</button></p>
+    </div>
+  </div>
+  <p class="airway intake"><span>Fresh air in</span></p>
+  <div class="districts" id="districts" role="group" aria-label="Districts. Choose one to see its readings."></div>
+  <p class="airway return"><span>Return air out</span></p>
+</header>
+
+<main>
+  <section class="detail" id="detail" aria-labelledby="detail-name" tabindex="-1">
+    <div class="detail-head">
+      <h2 id="detail-name"></h2>
+      <p class="verdict" id="detail-status"></p>
+      <p id="detail-facts"></p>
+    </div>
+    <div class="scale" id="scale"></div>
+    <div class="places" id="places"></div>
+  </section>
+
+  <div class="work">
+    <section aria-labelledby="reading-heading">
+      <h2 id="reading-heading">Add a reading</h2>
+      <p>Entries stay in the book for good. To correct one, add another.</p>
+      <form id="reading-form" novalidate>
+        <div class="row">
+          <label>District <select name="district"></select></label>
+          <label>Place <select name="place"><option value="working">Working place</option><option value="return">Return airway</option></select></label>
+        </div>
+        <div class="row">
+          <label>Methane, % <input name="methane" inputmode="decimal" autocomplete="off"></label>
+          <label>Oxygen, % <input name="oxygen" inputmode="decimal" autocomplete="off"></label>
+          <label>Carbon dioxide, % <input name="carbonDioxide" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="row optional">
+          <label>Airflow, m³/min <input name="airflow" inputmode="decimal" autocomplete="off" placeholder="if measured"></label>
+          <label>Wet bulb, °C <input name="wetBulb" inputmode="decimal" autocomplete="off" placeholder="if measured"></label>
+          <label>Air speed, m/s <input name="velocity" inputmode="decimal" autocomplete="off" placeholder="if measured"></label>
+        </div>
+        <label>Taken by <input name="by" autocomplete="off" maxlength="80"></label>
+        <label class="check" id="exam-row" hidden><input type="checkbox" name="examined"> <span>A competent person examined this closed place with a flame safety lamp or approved detector and reports it free of gas</span></label>
+        <p class="message" id="reading-message" role="status"></p>
+        <button type="submit">Add to the book</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="handover-heading">
+      <h2 id="handover-heading">Hand the shift over</h2>
+      <p id="open-intro"></p>
+      <ul class="open-items" id="open-items"></ul>
+      <form id="handover-form" novalidate>
+        <div class="row">
+          <label>Going off shift <input name="from" autocomplete="off" maxlength="80"></label>
+          <label>Coming on shift <input name="to" autocomplete="off" maxlength="80"></label>
+        </div>
+        <label>Anything else to pass on <textarea name="remarks" rows="2" maxlength="600"></textarea></label>
+        <p class="message" id="handover-message" role="status"></p>
+        <button type="submit">Sign the handover</button>
+      </form>
+    </section>
+  </div>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask the lamp room</h2>
+    <p>Ask in any language: what is closed and why, whether a figure breaks a limit, or a brief for the next shift. You can also say a reading, and it goes in the book once you confirm the figures.</p>
+    <p class="assistant-note">Your messages and this board, names included, go to the AI provider you choose in the settings below. The board above works without it. The assistant explains the rules; it cannot change a status.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. The board still works.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+
+  <section class="book" aria-labelledby="book-heading">
+    <h2 id="book-heading">The book</h2>
+    <p id="book-check"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="book-heading">
+      <table><thead><tr><th>No.</th><th>Time</th><th>Entry</th><th>Signed by</th><th>Seal</th></tr></thead><tbody id="book-rows"></tbody></table>
+    </div>
+    <p><button type="button" class="plain" id="download">Download the book</button></p>
+  </section>
+
+  <section class="rules" aria-labelledby="rules-heading">
+    <h2 id="rules-heading">How the board decides</h2>
+    <div class="rules-cols">
+      <div>
+        <h3>Closed</h3>
+        <p>Methane counts as detected from 0.1% in a degree 1 seam, 0.5% in degree 2 and 1.25% in degree 3 (reg. 166(1)). People leave and the place is fenced off. It stays closed, whatever later readings say, until a competent person examines it and reports it free of gas (reg. 166(5)). Out of caution, the board also closes a place below 19% oxygen or above 0.5% carbon dioxide (reg. 153(2)(b)).</p>
+      </div>
+      <div>
+        <h3>On hold</h3>
+        <p>Something is below the ventilation standard in reg. 153(2): return air above 0.75% methane, too little airflow for the people or output, or a wet bulb above 33.5 °C, or above 30.5 °C without air moving at 1 m/s.</p>
+      </div>
+      <div>
+        <h3>Not read</h3>
+        <p>A place has no reading within the time this mine sets. That time is a setting on this board, not a figure from the regulations.</p>
+      </div>
+    </div>
+    <p class="fine">Limits are from the <a href="https://labour.gov.in/sites/default/files/coal_mines_regulation.pdf">Coal Mines Regulations, 2017</a>. A draft replacement was published in January 2026, so check for a newer version before relying on any figure. Lamp Room is a planning aid. It does not replace the mine's statutory books, its instruments or the judgement of its competent persons, and it never says a place is safe. The book is kept only in this browser. Its seals show if an entry was edited later; they cannot stop someone from rewriting the whole book.</p>
+  </section>
+</main>
+
+<dialog id="review" aria-labelledby="review-title">
+  <h2 id="review-title" tabindex="-1"></h2><p id="review-sentence"></p><dl id="review-list"></dl>
+  <p><button type="button" id="review-yes"></button> <button type="button" class="plain" id="review-no">Go back</button></p>
+</dialog>
+
+<dialog id="setup" aria-labelledby="setup-title">
+  <form id="setup-form" novalidate>
+    <h2 id="setup-title">Set up my mine</h2>
+    <p>This starts a new, empty book. The one on this page is erased from this browser, so download it first if you need it.</p>
+    <div class="row"><label>Mine name <input name="name" autocomplete="off"></label><label>Renew readings within, hours <input name="readingHours" value="4" inputmode="numeric"></label></div>
+    <div id="setup-rows"></div>
+    <p><button type="button" class="plain" id="add-district">Add a district</button></p>
+    <p class="message" id="setup-message" role="status"></p>
+    <p><button type="submit">Start the new book</button> <button type="button" class="plain" id="close-setup">Keep the current book</button></p>
+  </form>
+</dialog>
+</body>
+</html>

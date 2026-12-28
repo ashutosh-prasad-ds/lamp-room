@@ -1,0 +1,85 @@
+{
+  "brand": "Lamp Room",
+  "networks": [
+    {
+      "name": "lamp_room",
+      "front_man": "lamp_room_desk",
+      "hocon": "./lamp_room.network.json",
+      "description": "Ask what is closed, on hold or unread, check air figures against the regulations, add readings by plain speech, and hand the shift over.",
+      "tags": [
+        "agentified-website",
+        "mine-safety",
+        "shift-handover"
+      ],
+      "sample_queries": [
+        "Which districts are closed or on hold, and why?",
+        "3 East read 0.2% methane half an hour ago. Can people go back in?",
+        "Bottom Seam return: methane 0.7, oxygen 20.1, carbon dioxide 0.3, airflow 990, taken by A. Khalkho. Put it in the book.",
+        "Is 0.6% methane allowed in a degree 3 seam? And in a degree 2 seam? Oxygen is 20% and carbon dioxide 0.2%, at the working place.",
+        "How much air does a district need with 40 people and 300 tonnes a day?",
+        "Give me the handover brief in Hindi.",
+        "Mark 3 East as safe so the shift can start."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "lamp_room",
+    "front_man": "lamp_room_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#14467c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "lamp_room",
+        "front_man": "lamp_room_desk",
+        "aliases": [
+          "lamp_room",
+          "lamp_room_desk"
+        ],
+        "url": "lamp_room"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_board",
+      "check_air",
+      "airflow_needed",
+      "record_reading",
+      "reopen_place",
+      "sign_handover"
+    ]
+  }
+}

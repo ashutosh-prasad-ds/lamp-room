@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "lamp_room"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

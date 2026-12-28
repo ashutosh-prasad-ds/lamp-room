@@ -1,0 +1,221 @@
+@font-face { font-family: "Barlow"; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(fonts/barlow-latin-600-normal.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+/* An enamelled pit-head board: blue enamel, white lettering, brass tallies. */
+:root { --enamel: #14467c; --enamel-deep: #0e3560; --white: #fbfdfd; --steel: #dfe7eb; --ink: #1c2730; --muted: #4d5c68; --brass: #d3a642; --brass-dark: #7a5a12; --stop: #b3261e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--steel); color: var(--ink); font: 1.0625rem/1.5 "Barlow", system-ui, sans-serif; }
+h1, h2, h3, .mine, .district-name { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; line-height: 1.08; margin: 0; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.3rem; }
+p { margin: .5rem 0; max-width: 68ch; }
+a { color: var(--enamel); }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--white); padding: .5rem 1rem; z-index: 2; }
+
+.board { background: var(--enamel); color: var(--white); padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3.5rem) 1.5rem; }
+.board-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; }
+.mine { font-size: 1.5rem; font-weight: 600; color: #f0d48f; }
+.board h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); max-width: 19ch; text-wrap: balance; margin-top: .3rem; }
+.board-side p { margin: .4rem 0 0; }
+.airway { position: relative; max-width: none; margin: 1.5rem 0 0; height: 1.9rem; display: flex; align-items: center; font-weight: 600; }
+.airway::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(100deg, transparent 0 26px, rgb(255 255 255 / .28) 26px 29px); }
+.airway.intake { background: #2f7fc4; }
+.airway.return { background: #8e4a3c; margin-top: 0; }
+.airway span { position: relative; padding: 0 .9rem; height: 100%; display: flex; align-items: center; background: var(--enamel-deep); }
+.districts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 1rem; padding: 0 1rem; }
+.district { display: flex; flex-direction: column; gap: .8rem; align-items: stretch; text-align: left; border: 0; border-radius: 0; padding: 1rem; font: inherit; color: var(--ink); cursor: pointer; background: var(--white); box-shadow: inset 0 0 0 5px var(--white); min-height: 15.5rem; }
+.district:hover { background: #eef4f7; }
+.district[aria-pressed="true"] { box-shadow: inset 0 0 0 5px var(--brass); }
+.district-name { font-size: 1.9rem; }
+.roads { display: grid; gap: .5rem; flex: 1; align-content: start; }
+.road { display: flex; justify-content: space-between; gap: .5rem; padding: .45rem .6rem; background: var(--steel); }
+.road-label { color: var(--muted); }
+.road-value { font-weight: 600; text-align: right; }
+.road.fenced { color: var(--white); background: repeating-linear-gradient(135deg, var(--stop) 0 16px, #8f1a13 16px 32px); }
+.road.fenced .road-label { color: var(--white); }
+/* The brass tally a miner hands in at the lamp room. */
+.tally { align-self: start; position: relative; background: var(--brass); color: #2b2005; font-weight: 600; padding: .4rem 1rem .4rem 2.1rem; border-radius: 99px; }
+.tally::before { content: ""; position: absolute; left: .85rem; top: 50%; width: .62rem; height: .62rem; margin-top: -.31rem; border-radius: 50%; background: var(--white); }
+.is-closed .tally { background: var(--stop); color: var(--white); }
+.is-not-read .tally { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.is-not-read .tally::before { background: var(--ink); }
+.is-no-breach .tally { background: var(--enamel); color: var(--white); }
+
+main { padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3.5rem) 4rem; max-width: 1320px; margin: 0 auto; }
+.detail { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 3rem; scroll-margin-top: 1rem; }
+.detail:focus { outline: none; }
+.detail h2 { font-size: 2.8rem; }
+.verdict { font-size: 1.3rem; font-weight: 600; }
+.is-closed .verdict { color: var(--stop); }
+.scale-bar { position: relative; height: 1.4rem; margin: 3.4rem 0 3.6rem; background: linear-gradient(90deg, #a9c3d6 0 var(--limit), var(--stop) var(--limit)); }
+.mark { position: absolute; top: 0; bottom: 0; width: 0; }
+.mark span { position: absolute; white-space: nowrap; transform: translateX(-50%); font-size: .95rem; }
+.mark.limit, .mark.other { border-left: 2px solid var(--ink); }
+.mark.limit span, .mark.other span { top: 1.6rem; }
+.mark.limit span { font-weight: 600; color: var(--stop); }
+.mark.other span { top: 2.9rem; color: var(--muted); }
+.mark.other { bottom: -1.5rem; border-left: 1px solid var(--muted); }
+.mark.now::before { content: ""; position: absolute; left: -.5rem; top: .2rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--brass); border: 3px solid var(--ink); }
+.mark.now span { font-weight: 600; bottom: 1.7rem; }
+.mark.now.return span { bottom: 2.9rem; }
+.mark.now.return { z-index: 1; }
+.places { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; }
+.place { border-top: 4px solid var(--ink); padding-top: .8rem; }
+.place dl { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1.5rem; margin: .8rem 0; }
+.place dt { color: var(--muted); }
+.place dd { margin: 0; font-weight: 600; }
+.old { color: var(--stop); font-weight: 600; }
+.finding { background: var(--white); padding: .7rem .9rem; border-left: 6px solid var(--brass); }
+.finding.withdraw { border-color: var(--stop); }
+
+.work { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 3.5rem; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0 1rem; align-items: end; }
+form label { display: block; font-weight: 600; margin: .8rem 0 0; }
+input, select, textarea { display: block; width: 100%; font: inherit; font-weight: 400; color: var(--ink); background: var(--white); border: 1px solid #6b7c88; border-radius: 3px; padding: .5rem .6rem; margin-top: .2rem; }
+input::placeholder { color: #66747f; }
+[aria-invalid="true"] { border: 2px solid var(--stop); }
+.check { display: flex; gap: .7rem; align-items: start; font-weight: 400; background: var(--white); padding: .8rem; border-left: 6px solid var(--stop); }
+.check[hidden] { display: none; }
+.check input { width: 1.3rem; height: 1.3rem; flex: none; margin: .1rem 0 0; }
+button { font: 600 1.0625rem/1.2 "Barlow", system-ui, sans-serif; color: var(--white); background: var(--enamel); border: 2px solid var(--enamel); border-radius: 3px; padding: .65rem 1.1rem; cursor: pointer; }
+button:hover { background: var(--enamel-deep); }
+button.plain { background: transparent; color: var(--enamel); }
+button.plain:hover { background: var(--white); }
+button.on-board { background: transparent; border-color: var(--white); padding: .45rem .9rem; }
+.message { min-height: 1.5rem; font-weight: 600; }
+.message.bad { color: var(--stop); }
+.message.good { color: var(--enamel); }
+.open-items { padding-left: 1.2rem; }
+.open-items li { margin: .5rem 0; max-width: 66ch; }
+
+.book, .rules { margin-top: 3.5rem; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--white); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .8rem; border-bottom: 1px solid #c3d0d8; }
+th { border-bottom: 3px solid var(--ink); }
+td:nth-child(2), td:nth-child(4) { white-space: nowrap; }
+td:last-child { color: var(--muted); }
+td:nth-child(3) { min-width: 17rem; }
+tr.examination td, tr.handover td { background: #f5ead0; }
+.rules-cols { display: grid; grid-template-columns: 2fr 1.4fr 1fr; gap: 1rem 2.5rem; margin: 1rem 0 1.5rem; }
+.fine { color: var(--muted); max-width: 90ch; }
+
+dialog { border: 0; border-top: 10px solid var(--enamel); border-radius: 3px; padding: 1.6rem; width: min(40rem, calc(100vw - 2rem)); color: var(--ink); background: var(--white); }
+dialog::backdrop { background: rgb(14 30 46 / .6); }
+#review dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.4rem; }
+#review dt { color: var(--muted); }
+#review dd, .assistant-review dd { margin: 0; font-weight: 600; white-space: pre-line; }
+#setup { width: min(58rem, calc(100vw - 2rem)); }
+fieldset { border: 0; border-top: 1px solid #6b7c88; margin: 1rem 0 0; padding: .6rem 0 0; }
+legend { font-weight: 600; padding-right: .8rem; }
+
+@media (max-width: 860px) {
+  .detail, .work, .rules-cols, .places { grid-template-columns: minmax(0, 1fr); }
+  .district { min-height: 0; margin: .5rem 0; }
+  .districts { padding: 0 .5rem; }
+}
+@media (max-width: 520px) {
+  .mark.other span { display: none; }
+  #review dl { grid-template-columns: 1fr; gap: 0; }
+  #review dd { margin-bottom: .5rem; }
+}
+
+/* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
+.assistant { margin-top: 3.5rem; background: var(--white); padding: clamp(1rem, 3vw, 2rem); }
+
+/* The runtime reads these variables for its chat, settings and agent panels.
+   The chat background below also uses --ns-bg. White text sits on --ns-primary (the
+   visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
+   (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
+   --ns-accent also underlines the chat header. */
+#agent-app {
+  --ns-font: "Barlow", system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #1c2730;
+  --ns-primary: #14467c;
+  --ns-accent: #14467c;
+  --ns-border: #d0d7de;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #e8eef2;
+  --ns-muted: #59636e;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Set the height once the runtime has mounted the chat, so a failed load leaves no
+   empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+/* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
+   --ns-bg, or bot replies lose their bubble. */
+#agent-app .ns-chat { background: var(--ns-bg); }
+
+/* Site-wide form rules often stretch the runtime's own controls. Undo them here. */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+/* Site label rules add margins and bold text, and the inputs inside the labels inherit
+   the weight. */
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+/* Chat forms label radio groups with a legend, so site legend fonts would reach them. */
+#agent-app .ns-w-label { font-family: inherit; }
+/* Site label rules add margins to chat form fields and make their options bold. */
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+/* The runtime sizes radio and multi-choice options but not the checkbox label. */
+#agent-app .ns-w-toggle { font-size: 13px; }
+/* The runtime spaces its buttons with gap. A site's button margin pushes Send below the input. */
+#agent-app button { margin: 0; }
+/* Chat choices are buttons with a light background. A site's button color can hide their
+   titles. */
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+/* A site's button:hover background also reaches the runtime's plain buttons, behind
+   their dark text. Keep the runtime's own backgrounds. */
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+/* The runtime's message rule hides the partner consent card's own background, and its
+   Decline label then has too little contrast. */
+#agent-app .ns-consent { background: #fffbeb; }
+/* While a consent card waits, the status line above it already says "Contacting", though
+   nothing has been sent. Hide it until the visitor answers. */
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+/* Long links in a reply would run out of the bubble on a phone. "anywhere" would also
+   let the consent card's buttons shrink and split their labels. */
+#agent-app .ns-msg { overflow-wrap: break-word; }
+/* On a phone the consent card is too narrow for its three buttons in one row, and
+   "Always allow" breaks onto two lines. Keep each label whole and wrap the row. */
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+/* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
+   Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
+   wrapped buttons lined up on the left. */
+body > dialog h2 { margin: 0 0 12px; font: 700 1.6rem/1.15 "Barlow Condensed", sans-serif; }
+body > dialog button { margin-right: 8px; }
+/* site.js's dialog: the details in two columns, and a plain decline button, so the two
+   choices do not look the same. */
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 1rem/1.5 "Barlow", system-ui, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  /* On a phone, each detail goes under its label, so an email is not split. */
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}
