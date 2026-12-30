@@ -203,6 +203,9 @@ export function readingReview(action, checked) {
   details[action === "reopen_place" ? "Competent person" : "Taken by"] = data.by;
   const worst = findings.find(({ level }) => level === "withdraw") ?? findings[0];
   details["What it means"] = action === "reopen_place" ? "The place reopens on the board." : worst ? worst.text : "Breaks no limit.";
+  if (action === "record_reading" && worst?.level !== "withdraw" && desk.placeState(district, data.place).closure) {
+    details["What it means"] += " The place stays closed: only a competent person's examination can reopen it (reg. 166(5)).";
+  }
   return { ...READ_BACK[action], details };
 }
 

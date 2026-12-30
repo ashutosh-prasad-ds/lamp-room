@@ -14,7 +14,7 @@ const person = (description) => ({ type: "string", minLength: 1, maxLength: 80, 
 const ACTIONS = [
   {
     name: "get_board",
-    description: "Read the whole board: each district's status, latest readings and closed places with their regulation, what is still open, the last handover and the book's version. Call it before answering anything about this mine, and again in every turn that needs it, since readings change. A district's status is the board's, never yours to change.",
+    description: "Read the whole board: each district's status, its limits, latest readings and closed places with their regulation, what is still open, the last handover and the book's version. Call it before answering anything about this mine, and again in every turn that needs it, since readings change. A district's status is the board's, never yours to change.",
     effect: "read",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     execute: async () => { await desk.ready; return desk.board(); },
@@ -22,7 +22,7 @@ const ACTIONS = [
   ...SHARED_ACTIONS,
   {
     name: "record_reading",
-    description: "Write one air reading in the book. Entries cannot be edited or removed. Use only figures the visitor gave: methane, oxygen, carbon dioxide, the place and who took it are all needed. The browser reads the figures back and asks the visitor to confirm.",
+    description: "Write one air reading in the book, only when the visitor asks for it to be added. Entries cannot be edited or removed. Use only figures the visitor gave, never figures from the board: methane, oxygen, carbon dioxide, the place and who took it are all needed. The browser reads the figures back and asks the visitor to confirm.",
     effect: "irreversible",
     inputSchema: {
       type: "object",
@@ -30,7 +30,7 @@ const ACTIONS = [
       required: ["district", "place", "methane", "oxygen", "carbonDioxide", "by"],
       properties: { district, ...FIGURES, ...EXTRAS, by: person("Who took the reading, as the visitor gave it.") },
     },
-    execute: (args) => desk.recordReading(args),
+    execute: (args) => desk.recordToldReading(args),
   },
   {
     name: "reopen_place",

@@ -126,6 +126,20 @@ export function judgeReading(reading, degree, needed) {
   return findings;
 }
 
+/** The gas-detected limit for one seam, in words, so an assistant quotes it and never guesses. */
+export function gasLimitText(degree) {
+  return `Gas counts as detected from ${DETECTION_LIMIT[degree]}% methane in a degree ${degree} seam: withdraw everyone and fence off the place (reg. 166(1), 166(3)).`;
+}
+
+/** The limits that are the same in every seam, in words. */
+export const COMMON_LIMITS = [
+  `Methane in the return air: at most ${RETURN_LIMIT}% (reg. 153(2)(c)).`,
+  `Methane anywhere in the mine, working places included: at most ${ANYWHERE_LIMIT}% (reg. 153(2)(c)).`,
+  `Oxygen: at least ${OXYGEN_MIN}% (reg. 153(2)(b)).`,
+  `Carbon dioxide: at most ${CO2_MAX}% (reg. 153(2)(b)).`,
+  `Wet bulb: at most ${WET_BULB_MAX} °C, and above ${WET_BULB_VELOCITY} °C the air must move at 1 m/s or more (reg. 153(2)(d)).`,
+];
+
 /** Check a set of figures without a board: what other sites' assistants call. */
 export function checkAir(input) {
   if (!Object.hasOwn(DETECTION_LIMIT, input.seamDegree)) {
@@ -150,6 +164,7 @@ export function checkAir(input) {
     verdict: withdraw ? "withdraw people" : findings.length ? "below standard" : "no limit broken",
     findings,
     reading: checked.reading,
+    limits: [gasLimitText(input.seamDegree), ...COMMON_LIMITS],
     note: `${SOURCE_NOTE} This checks figures only. It never says a place is safe to enter.`,
   };
 }

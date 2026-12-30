@@ -1,7 +1,7 @@
 // The desk: the mine, its book, and the few things that can be done with them. The page's
 // forms and the assistant call the same methods. A refusal returns {ok: false, reason}
 // and changes nothing.
-import { PLACES, airflowNeeded, cleanReading, judgeReading } from "./rules.js";
+import { COMMON_LIMITS, PLACES, airflowNeeded, cleanReading, gasLimitText, judgeReading } from "./rules.js";
 import { firstBrokenEntry, makeEntry } from "./book.js";
 import { DEMO_ENTRIES, DEMO_MINE } from "./demo.js";
 
@@ -176,12 +176,14 @@ export class Desk extends EventTarget {
       version: this.entries.length,
       bookCheck: this.broken ? `Entry ${this.broken} was changed after it was written. Do not rely on this book.` : "Every entry matches its seal.",
       readingLimitHours: this.mine.readingHours,
+      limitsInEverySeam: COMMON_LIMITS,
       districts: this.mine.districts.map((district) => {
         const state = this.districtState(district);
         return {
           id: district.id,
           name: district.name,
           seamDegree: district.seamDegree,
+          gasLimit: gasLimitText(district.seamDegree),
           status: Desk.WORDS[state.status],
           airflowNeeded: `${state.needed} m³/min`,
           places: state.places.map(({ place, latest, age, current, closure, lowerSince, findings }) => ({
@@ -217,6 +219,26 @@ export class Desk extends EventTarget {
     if (!by.ok) return by;
     const findings = judgeReading(checked.reading, district.seamDegree, this.needed(district));
     return { ok: true, district, findings, data: { district: district.id, ...checked.reading, by: by.name } };
+  }
+
+  /**
+   * The rules for a reading that comes through the assistant. A model can copy the last
+   * reading off the board and offer it back as a new one, so an exact repeat is refused.
+   * The page's own form still takes one.
+   */
+  checkToldReading(input) {
+    const checked = this.checkReading(input);
+    if (!checked.ok) return checked;
+    const { latest } = this.placeState(checked.district, checked.data.place);
+    const figures = ["methane", "oxygen", "carbonDioxide", "airflow", "wetBulb", "velocity"];
+    if (latest && figures.every((name) => latest.data[name] === checked.data[name])) {
+      return refuse("methane", `These are the figures already in the book as entry ${latest.no}, so nothing was written. If the visitor only asked a question, answer it from the board. If someone really took a new reading with the same figures, they can add it with the form on the page.`);
+    }
+    return checked;
+  }
+
+  recordToldReading(input) {
+    return this.write("reading", () => this.checkToldReading(input));
   }
 
   recordReading(input) {

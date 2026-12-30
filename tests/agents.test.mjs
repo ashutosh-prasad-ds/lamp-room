@@ -72,3 +72,32 @@ test("other sites get the two checks and nothing from the board", async () => {
   await registerBridge({ register: (action) => shared.push(action) });
   assert.deepEqual(shared.map(({ name, effect }) => [name, effect]), [["check_air", "read"], ["airflow_needed", "read"]]);
 });
+
+test("the assistant is given every limit, so it has none to guess", async () => {
+  const ctx = context(new ScriptedModel([]), true);
+  const board = (await dispatchToolCall(ctx, await toolOf(ctx, "lamp_room_desk", "website_get_board"), {}, null, [])).result;
+  const gas = Object.fromEntries(board.districts.map(({ id, gasLimit }) => [id, gasLimit]));
+  assert.match(gas["1-dip"], /from 0\.1% methane in a degree 1 seam/);
+  assert.match(gas["3-east"], /from 0\.5% methane in a degree 2 seam/);
+  assert.match(gas["bottom-seam"], /from 1\.25% methane in a degree 3 seam/);
+  assert.ok(board.limitsInEverySeam.some((text) => /working places included: at most 1\.25%/.test(text)));
+  const figures = { seamDegree: 3, place: "working", methane: 0.6, oxygen: 20, carbonDioxide: 0.2 };
+  const air = (await dispatchToolCall(ctx, await toolOf(ctx, "lamp_room_desk", "website_check_air"), figures, null, [])).result;
+  assert.equal(air.verdict, "no limit broken");
+  assert.match(air.limits[0], /from 1\.25% methane in a degree 3 seam/);
+});
+
+test("the assistant cannot offer the last reading back as a new one", async () => {
+  const copied = { district: "3-east", place: "working", methane: 0.2, oxygen: 20.3, carbonDioxide: 0.2, by: "S. Oraon" };
+  assert.match(AssistantMount.dialogContent(item("record_reading", copied)).refusal, /already in the book as entry/);
+  const before = desk.entries.length;
+  assert.equal((await desk.recordToldReading(copied)).ok, false);
+  assert.equal(desk.entries.length, before);
+  assert.equal(desk.checkReading(copied).ok, true);
+});
+
+test("the dialog says a closed place stays closed after a lower reading", () => {
+  const lower = { district: "3-east", place: "working", methane: 0.1, oxygen: 20.4, carbonDioxide: 0.2, by: "S. Oraon" };
+  assert.match(AssistantMount.dialogContent(item("record_reading", lower)).details["What it means"], /stays closed/);
+  assert.equal(AssistantMount.dialogContent(item("record_reading", { ...lower, district: "1-dip", methane: 0.05 })).details["What it means"], "Breaks no limit.");
+});

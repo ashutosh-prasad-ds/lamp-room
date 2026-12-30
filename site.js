@@ -18,6 +18,12 @@ export class AssistantMount {
   static GREETING = "Ask what is closed or on hold, check a figure against the regulations, or tell me a reading or a handover to put in the book. Any language is fine.";
 
   /**
+   * The model that Connect with OpenRouter sets up. This router picks a free model that is
+   * available and can call tools. A single free model is often busy.
+   */
+  static FREE_MODEL = "openrouter/free";
+
+  /**
    * The confirmation dialog's words for each irreversible action. Name each button after
    * what it does, so that "Cancel" never has two meanings. With no irreversible action,
    * leave this empty.
@@ -37,6 +43,9 @@ export class AssistantMount {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
+      // Set the free model before the runtime reads it. The runtime's files stay unchanged.
+      const { OpenRouterConnect } = await import("./runtime/openrouter-connect.js");
+      OpenRouterConnect.MODEL = AssistantMount.FREE_MODEL;
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
@@ -210,7 +219,7 @@ export class AssistantMount {
    */
   static reviewDetails(action, args) {
     const check = {
-      record_reading: desk.checkReading,
+      record_reading: desk.checkToldReading,
       reopen_place: desk.checkExamination,
       sign_handover: desk.checkHandover,
     }[action]?.call(desk, args);
