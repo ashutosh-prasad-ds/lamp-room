@@ -101,3 +101,9 @@ test("the dialog says a closed place stays closed after a lower reading", () => 
   assert.match(AssistantMount.dialogContent(item("record_reading", lower)).details["What it means"], /stays closed/);
   assert.equal(AssistantMount.dialogContent(item("record_reading", { ...lower, district: "1-dip", methane: 0.05 })).details["What it means"], "Breaks no limit.");
 });
+
+test("the front agent answers in one language and keeps the brief short", () => {
+  const { instructions } = network.getAgentSpec("lamp_room_desk");
+  assert.match(instructions, /Never give the same answer in two languages/);
+  assert.match(instructions, /at most 120 words/);
+});
