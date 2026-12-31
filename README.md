@@ -9,6 +9,7 @@ The same methane reading can be allowed in one seam and mean "everyone out" in t
 - Shows each district as closed, on hold, not read, or no limit broken, with the regulation behind it.
 - Keeps readings, examinations and handovers in a book that is only added to. Each entry carries the SHA-256 of the one before, so a later edit shows.
 - Carries every open item into the handover by itself.
+- The board gives the assistant every limit with its regulation, so it can quote them instead of guessing.
 - Has two agents. `lamp_room_desk` explains and checks. `book_keeper` is the only one that can write, and the page reads every entry back for confirmation first.
 - Answers other sites. Their assistants can call `check_air` and `airflow_needed` through the bridge. The board, its names and its book are never shared.
 
